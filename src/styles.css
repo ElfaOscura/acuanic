@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+@theme {
+  --color-base: #0a0c18;
+  --color-surface: #111426;
+  --color-surface-2: #191d36;
+  --color-line: #262b4a;
+  --color-muted: #8f97bd;
+}
+
+@layer base {
+  :root { color-scheme: dark; }
+  [hidden] { display: none !important; }
+  button, select, label[for] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-violet-400); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line px-3 py-2 text-sm transition hover:bg-surface-2 disabled:cursor-default disabled:opacity-40; }
+  .btn-primary { @apply border-transparent bg-linear-to-r from-blue-600 to-violet-600 font-medium text-white hover:brightness-110; }
+  .icon-btn { @apply inline-grid size-10 shrink-0 place-items-center rounded-full text-slate-300 hover:bg-surface-2 hover:text-white disabled:opacity-40; }
+  /* text-base en móvil evita el zoom automático al enfocar */
+  .input { @apply w-full rounded-lg border border-line bg-base px-3 py-2 text-base text-slate-100 placeholder:text-muted focus:border-violet-500 focus:outline-none sm:text-sm; }
+  .label { @apply mb-1 block text-xs font-medium text-muted; }
+  .chip { @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs text-muted aria-pressed:border-violet-500 aria-pressed:bg-violet-600/20 aria-pressed:text-violet-200; }
+  .tab { @apply rounded-md px-3 py-1 text-xs text-muted aria-selected:bg-surface-2 aria-selected:text-white; }
+  .cols { @apply grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-center gap-2 sm:gap-3 @2xl:grid-cols-[3rem_minmax(0,2fr)_minmax(0,1.4fr)_3.5rem_auto_auto]; }
+  .row { content-visibility: auto; contain-intrinsic-size: auto 4rem; @apply rounded-xl border border-transparent p-2 hover:bg-surface-2; }
+  .row.is-selected { @apply border-violet-500/50 bg-violet-600/15; }
+  .row.is-playing [data-title] { @apply text-blue-400; }
+  .lrc-line { @apply py-1 text-muted transition-colors; }
+  .lrc-line.is-active { @apply font-semibold text-blue-300; }
+  .toast { @apply rounded-lg border px-4 py-2 text-sm shadow-xl; }
+  /* Editor: pantalla completa en móvil, panel lateral en escritorio */
+  .editor { @apply absolute inset-0 z-20 hidden flex-col bg-surface lg:static lg:flex lg:w-[26rem] lg:shrink-0 lg:border-l lg:border-line xl:w-[30rem]; }
+  .editor.is-open { @apply flex; }
+  #cover-zone.is-drag { @apply border-violet-400 bg-violet-600/15; }
+}
+
+/* ---------- Scrollbars ---------- */
+@layer base {
+  ::-webkit-scrollbar { width: 10px; height: 8px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--color-blue-600), var(--color-violet-600)) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--color-blue-400), var(--color-violet-400)) padding-box; }
+  /* Solo para navegadores sin ::-webkit-scrollbar (Firefox): si no, Chrome ignoraría lo anterior. */
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--color-violet-600) transparent; }
+  }
+}
+
+/* ---------- Playlists ---------- */
+@layer components {
+  .actions { @apply flex w-9 justify-end; }
+  .only-playlist { display: none; }
+  .in-playlist .actions { @apply w-27; }
+  .in-playlist .only-playlist { display: inline-grid; }
+  .in-playlist [data-action="add"] { display: none; }
+  .sheet { @apply m-auto w-[min(22rem,92vw)] rounded-2xl border border-line bg-surface p-5 text-slate-200 backdrop:bg-black/60; }
+}
+
+/* ---------- Vista de reproducción ---------- */
+@layer components {
+  .now-playing { @apply fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-base p-0 text-slate-100; }
+
+  .np-aurora { @apply absolute inset-0 overflow-hidden; }
+  .np-aurora span { position: absolute; width: 80vmax; height: 80vmax; border-radius: 50%; will-change: transform; }
+  .np-aurora span:nth-child(1) { top: -35vmax; left: -25vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-blue-600) 65%, transparent), transparent); animation: drift-a 12s ease-in-out infinite; }
+  .np-aurora span:nth-child(2) { right: -30vmax; bottom: -35vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-violet-600) 65%, transparent), transparent); animation: drift-b 15s ease-in-out infinite; }
+  .np-aurora span:nth-child(3) { top: 10%; left: 20%; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-violet-500) 45%, transparent), transparent); animation: drift-c 19s ease-in-out infinite; }
+
+  .np-backdrop { @apply absolute inset-0 overflow-hidden; }
+  .np-backdrop img { @apply size-full scale-125 object-cover blur-2xl; }
+  .np-backdrop span { @apply absolute inset-0 bg-black/60; }
+  /* Sobre la portada las luces se suavizan para no taparla */
+  .np-backdrop:not([hidden]) + .np-aurora { opacity: 0.55; }
+
+  .np-cover { @apply aspect-square w-[min(68vw,38dvh,24rem)] shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/10 }
+
+  .np-line { @apply block w-full rounded-lg px-3 py-1.5 text-xl leading-snug font-medium text-white/45 transition sm:text-2xl; }
+  .np-line.is-active { @apply scale-105 text-white; }
+  .np-plain { @apply px-3 text-lg leading-loose whitespace-pre-wrap text-slate-50 sm:text-xl; }
+}
+
+@keyframes drift-a { 50% { transform: translate(35vmax, 25vmax) scale(1.2); } }
+@keyframes drift-b { 50% { transform: translate(-30vmax, -20vmax) scale(.85); } }
+@keyframes drift-c { 33% { transform: translate(-25vmax, 15vmax) scale(1.15); } 66% { transform: translate(20vmax, -15vmax) scale(.8); } }
+
+/* Palpitación con los graves (--bass la actualiza visualizer.js) */
+.np-aurora span { scale: calc(1 + var(--bass, 0) * 0.3); }
+.np-cover { box-shadow: 0 0 40px color-mix(in srgb, var(--color-violet-600) 35%, transparent); }
+.is-still .np-aurora span { animation: none; }
+
+/* ---------- Menú de secciones y cuadrículas ---------- */
+@layer components {
+  /* Móvil: panel lateral. Escritorio: pestañas. */
+  .menu { @apply absolute inset-y-0 left-0 z-40 hidden w-64 flex-col gap-1 overflow-y-auto border-r border-line bg-surface p-3 shadow-2xl md:static md:flex md:w-auto md:flex-row md:flex-wrap md:items-center md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none; }
+  .menu.is-open { @apply flex; }
+  .menu-item { @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-slate-300 hover:bg-surface-2 md:gap-2 md:py-1.5; }
+  .menu-item[aria-current="page"] { @apply bg-violet-600/20 text-violet-200; }
+  .card { @apply block w-full rounded-xl border border-transparent p-2 text-left transition hover:border-violet-500/40 hover:bg-surface-2; }
+}
+
+/* ---------- Selección y menú contextual ---------- */
+@layer components {
+  #track-list li, #grid li { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .row.is-checked { @apply border-blue-400/60 bg-blue-600/25; }
+  .row.is-checked [data-play]::after { content: "✓"; @apply absolute inset-0 grid place-items-center bg-blue-600/80 text-lg font-bold text-white; }
+  .context-menu { @apply fixed z-50 min-w-52 rounded-xl border border-line bg-surface-2 p-1 shadow-2xl shadow-black/60; }
+  .context-menu button { @apply flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-violet-600/30 focus-visible:bg-violet-600/30; }
+  .context-menu button.is-danger { @apply text-red-300 hover:bg-red-600/25; }
+  /* En pantallas estrechas la barra de selección usa solo iconos. */
+  .sel-label { @apply hidden @2xl:inline; }
+}
+
+/* ---------- Cabecera ordenable ---------- */
+@layer components {
+  /* Estrecho: fila de botones de orden. Ancho: columnas alineadas con la lista. */
+  .list-head { @apply flex @2xl:grid; }
+  .head-space { @apply hidden @2xl:block; }
+  .sort { @apply flex items-center gap-1 rounded-md px-2 py-1 text-left uppercase hover:bg-surface-2 hover:text-white @2xl:px-0; }
+  .sort[data-dir="ascending"], .sort[data-dir="descending"] { @apply text-violet-300; }
+  .sort[data-dir="ascending"]::after { content: "▲"; font-size: 0.6rem; }
+  .sort[data-dir="descending"]::after { content: "▼"; font-size: 0.6rem; }
+  .is-sorted [data-action="up"], .is-sorted [data-action="down"] { display: none; }
+}
+
+/* ---------- Controles flotantes de la vista de reproducción ---------- */
+@layer components {
+  .np-light { @apply text-white hover:bg-white/15; }
+  .np-pill { @apply rounded-full border-white/25 bg-black/30 text-white hover:bg-white/15; }
+  .np-controls { @apply mx-auto mb-1 w-full max-w-xl rounded-3xl border border-white/20 bg-white/10 px-4 py-3 shadow-2xl shadow-black/50 backdrop-blur-xl; }
+  .np-play { @apply mx-1 grid size-14 shrink-0 place-items-center rounded-full bg-white text-indigo-950 shadow-lg transition hover:scale-105; }
+  .np-side { @apply absolute top-1/2 right-2 flex -translate-y-1/2 flex-col items-center gap-2 sm:right-4; }
+  .np-round { @apply border border-white/20 bg-white/10 backdrop-blur-xl; }
+  .np-volume { @apply flex flex-col items-center gap-2 rounded-full border border-white/20 bg-white/10 px-1.5 py-3 text-white backdrop-blur-xl; }
+  .np-volume input { writing-mode: vertical-lr; direction: rtl; @apply h-32 w-5 accent-white sm:h-44; }
+}
+
+.row-path { display: none; }
+.show-path .row-path { @apply block truncate text-[11px] text-blue-300/80; }
+
+/* ---------- Diálogos de herramientas ---------- */
+@layer components {
+  .sheet.wide { @apply w-[min(30rem,94vw)] max-h-[92dvh] overflow-y-auto; }
+  .choice { @apply flex cursor-pointer items-center gap-3 rounded-lg border border-line p-2 text-sm hover:bg-surface-2 has-checked:border-violet-500 has-checked:bg-violet-600/15; }
+  .eq-slider { writing-mode: vertical-lr; direction: rtl; @apply h-36 w-6 accent-violet-500; }
+}
+
+/* Pantallas bajas (móvil en horizontal): volumen y portada más pequeños para que no se pisen. */
+@media (max-height: 500px) {
+  .np-volume input { height: 4.5rem; }
+  .np-cover { width: 22dvh; }
+  #np-art { gap: 0.25rem; }
+  #np-title { font-size: 1.125rem; -webkit-line-clamp: 1; }
+}
+
+/* ---------- Ajustes ---------- */
+@layer components {
+  .swatch { @apply size-6 shrink-0 rounded-full border border-white/30; }
+  .terms { @apply mt-2 space-y-2 text-xs leading-relaxed text-muted; }
+  .terms h4 { @apply pt-1 font-semibold text-slate-200; }
+}
+
+/* ---------- Temas ----------
+   Cada tema redefine las variables de color de Tailwind: violet = acento, blue = segundo acento. */
+:root[data-theme="rosa"] {
+  --color-base: #170d13; --color-surface: #21131c; --color-surface-2: #31192a; --color-line: #47253c; --color-muted: #c79bb4;
+  --color-violet-200: #fbd0e2; --color-violet-300: #f7a8c8; --color-violet-400: #f178a9; --color-violet-500: #e64f8e; --color-violet-600: #d62f74;
+  --color-blue-200: #fcd5d9; --color-blue-300: #fdacb6; --color-blue-400: #fb7f90; --color-blue-500: #f4587b; --color-blue-600: #e23d68;
+  --color-indigo-900: #5c1836; --color-indigo-950: #3b0d22;
+}
+:root[data-theme="bosque"] {
+  --color-base: #08120d; --color-surface: #0f1d16; --color-surface-2: #172b21; --color-line: #24402f; --color-muted: #8fb3a0;
+  --color-violet-200: #bbf7d0; --color-violet-300: #86efac; --color-violet-400: #4ade80; --color-violet-500: #22b85a; --color-violet-600: #15803d;
+  --color-blue-200: #a7f3d0; --color-blue-300: #6ee7b7; --color-blue-400: #34d399; --color-blue-500: #10a372; --color-blue-600: #0f766e;
+  --color-indigo-900: #14432a; --color-indigo-950: #07291a;
+}
+:root[data-theme="rojo"] {
+  --color-base: #050505; --color-surface: #0e0e0f; --color-surface-2: #1b1718; --color-line: #33282a; --color-muted: #a99a9c;
+  --color-violet-200: #fecaca; --color-violet-300: #fca5a5; --color-violet-400: #f87171; --color-violet-500: #e53e3e; --color-violet-600: #c81e1e;
+  --color-blue-200: #fecaca; --color-blue-300: #fca5a5; --color-blue-400: #f87171; --color-blue-500: #dc2626; --color-blue-600: #991b1b;
+  --color-indigo-900: #5f1111; --color-indigo-950: #3a0808;
+}
+:root[data-theme="clara"] {
+  color-scheme: light;
+  --color-base: #f4f8fe; --color-surface: #ffffff; --color-surface-2: #e6effc; --color-line: #cbdaf0; --color-muted: #556389;
+  --color-violet-200: #1e3a8a; --color-violet-300: #1d4ed8; --color-violet-400: #2563eb; --color-violet-500: #3b82f6; --color-violet-600: #2563eb;
+  --color-blue-200: #1e40af; --color-blue-300: #1d4ed8; --color-blue-400: #1d4ed8; --color-blue-500: #2563eb; --color-blue-600: #0369a1;
+  --color-slate-100: #0f172a; --color-slate-200: #172033; --color-slate-300: #33415c;
+  --color-red-300: #b91c1c;
+}
+/* En el tema claro el texto resaltado es oscuro (los botones de color siguen en blanco). */
+:root[data-theme="clara"] :is(.icon-btn:not(.text-white):hover, .tab[aria-selected="true"], .sort:hover) { color: #0f172a; }
+:root[data-theme="clara"] .toast.bg-red-950 { background: #fee2e2; }
+/* La vista de reproducción y sus diálogos conservan texto claro sobre fondo oscuro. */
+:root[data-theme="clara"] .now-playing {
+  --color-base: #0b1526; --color-slate-100: #f1f5f9; --color-slate-200: #e2e8f0; --color-slate-300: #cbd5e1;
+  --color-violet-300: #93c5fd; --color-indigo-950: #1e1b4b;
+}

@@ -1,0 +1,6 @@
+# Apache (Laragon): desde fuera solo se usa api/. El frontend lo sirve Vite.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule !^api/ - [F]
+</IfModule>

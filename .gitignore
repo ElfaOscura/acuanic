@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.env.local
+api/lib/config.local.php
+storage/index.json
+storage/write.lock
+storage/thumbs/*
+!storage/thumbs/.gitkeep
+music/*
+!music/.gitkeep
+!music/.htaccess
+storage/playlists.json
+storage/trash/
+
+# Claves de firma: nunca se suben
+*.jks
+*.keystore
+*.apk

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Acuanic</string>
+    <string name="title_activity_main">Acuanic</string>
+    <string name="package_name">com.acuanic.app</string>
+    <string name="custom_url_scheme">com.acuanic.app</string>
+</resources>

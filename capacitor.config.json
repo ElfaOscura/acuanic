@@ -1,0 +1,8 @@
+{
+  "appId": "com.acuanic.app",
+  "appName": "Acuanic",
+  "webDir": "dist",
+  "android": {
+    "appendUserAgent": "Acuanic/1.0 (https://github.com/TU_USUARIO/acuanic)"
+  }
+}

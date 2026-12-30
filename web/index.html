@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acuanic: tu música, en orden</title>
+  <meta name="description" content="Reproductor y editor de audio para Android: corrige datos, portadas y letras de tus canciones.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+</head>
+<body>
+  <a href="#contenido" class="skip">Saltar al contenido</a>
+  <header class="sticky top-0 z-30 border-b border-white/5 bg-black/70 backdrop-blur-xl">
+    <nav class="wrap flex h-16 items-center gap-6" aria-label="Principal">
+      <a href="#" class="mr-auto flex items-center gap-2.5 text-lg font-semibold"><img src="./icon.svg" alt="" width="32" height="32">Acuanic</a>
+      <a href="#funciones" class="nav-link">Funciones</a>
+      <a href="#temas" class="nav-link">Temas</a>
+      <a href="#instalar" class="nav-link">Instalar</a>
+      <a href="#preguntas" class="nav-link">Preguntas</a>
+      <a data-download href="#instalar" class="btn btn-primary py-2"><i data-lucide="download" class="size-4"></i>Descargar</a>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    <section id="hero" class="relative overflow-hidden">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="wrap relative grid items-center gap-16 py-16 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1.1fr_1fr] lg:py-10">
+        <div>
+          <p class="pill"><i data-lucide="smartphone" class="size-4"></i>Para Android 7 o superior</p>
+          <h1 class="mt-6 text-5xl font-bold tracking-tight text-balance sm:text-7xl">Tu música,<br><span class="gradient-text">en orden.</span></h1>
+          <p class="mt-6 max-w-md text-lg leading-relaxed text-muted">Escucha tus canciones y arregla sus nombres, portadas y letras en la misma app.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a data-download href="#instalar" class="btn btn-primary"><i data-lucide="download" class="size-5"></i>Descargar APK</a>
+            <a href="#funciones" class="btn">Ver funciones<i data-lucide="arrow-down" class="size-4"></i></a>
+          </div>
+          <ul class="mt-10 flex flex-wrap gap-2 text-xs font-medium text-muted" aria-label="Formatos admitidos">
+            <li class="chip">MP3</li><li class="chip">M4A</li><li class="chip">FLAC</li><li class="chip">OGG</li><li class="chip">Opus</li>
+          </ul>
+        </div>
+
+        <div class="stage">
+          <div class="vinyl" aria-hidden="true"><img src="./icon.svg" alt=""></div>
+          <div class="float">
+            <div id="phone" class="phone">
+              <div class="phone-edge" aria-hidden="true"></div>
+              <div class="phone-face">
+                <div class="screen">
+                  <div class="status" aria-hidden="true"><span>9:41</span><span class="camera"></span><span class="flex gap-1"><i data-lucide="wifi" class="size-3"></i><i data-lucide="battery-full" class="size-3.5"></i></span></div>
+                  <img src="./img/reproductor.webp" width="780" height="1600" alt="Vista de reproducción de Acuanic: portada, título y controles">
+                </div>
+                <div class="glare" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+          <div class="shadow-floor" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="funciones" class="section">
+      <div class="wrap">
+        <h2 class="title reveal">Escucha y ordena sin cambiar de app</h2>
+        <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <li class="card reveal">
+          <span class="icon-tile"><i data-lucide="list-music" class="size-5"></i></span>
+          <h3 class="mt-5 text-lg font-semibold">Tu biblioteca, a tu manera</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Canciones, artistas, álbumes y playlists, con cola, aleatorio y repetición.</p>
+        </li>
+        <li class="card reveal">
+          <span class="icon-tile"><i data-lucide="pencil" class="size-5"></i></span>
+          <h3 class="mt-5 text-lg font-semibold">Edita cada detalle</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Título, artista, álbum, año, género, pista y portada, de una canción o de varias a la vez.</p>
+        </li>
+        <li class="card reveal">
+          <span class="icon-tile"><i data-lucide="sparkles" class="size-5"></i></span>
+          <h3 class="mt-5 text-lg font-semibold">Completa lo que falta</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Busca en internet los datos, la portada o la letra, y revisa antes de guardar.</p>
+        </li>
+        <li class="card reveal">
+          <span class="icon-tile"><i data-lucide="mic-vocal" class="size-5"></i></span>
+          <h3 class="mt-5 text-lg font-semibold">Letras al ritmo</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Lee la letra mientras suena y sincronízala a mano línea por línea.</p>
+        </li>
+        <li class="card reveal">
+          <span class="icon-tile"><i data-lucide="sliders-vertical" class="size-5"></i></span>
+          <h3 class="mt-5 text-lg font-semibold">Sonido a tu gusto</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Ecualizador de cinco bandas y fundido entre canciones.</p>
+        </li>
+        <li class="card reveal">
+          <span class="icon-tile"><i data-lucide="copy-check" class="size-5"></i></span>
+          <h3 class="mt-5 text-lg font-semibold">Orden sin esfuerzo</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Encuentra duplicados y renombra archivos como «Artista - Título».</p>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section border-y border-white/5 bg-surface/40">
+      <div class="wrap grid items-center gap-12 lg:grid-cols-2">
+        <div class="reveal">
+          <h2 class="title">De «pista_07» a una canción con nombre</h2>
+          <p class="mt-5 max-w-md leading-relaxed text-muted">Abre una canción, corrige lo que haga falta o búscalo en internet. Nada cambia en tu archivo hasta que pulsas Guardar.</p>
+          <ul class="mt-8 space-y-3 text-sm">
+            <li class="check"><i data-lucide="check" class="size-4"></i>El audio no se recodifica</li>
+            <li class="check"><i data-lucide="check" class="size-4"></i>La portada y la letra quedan dentro del archivo</li>
+            <li class="check"><i data-lucide="check" class="size-4"></i>Los datos quedan visibles en otros reproductores compatibles</li>
+          </ul>
+        </div>
+        <img class="shot reveal" src="./img/editor.webp" width="780" height="1600" loading="lazy" alt="Editor de Acuanic con los datos y la portada de una canción">
+      </div>
+    </section>
+
+    <section id="temas" class="section">
+      <div class="wrap grid items-center gap-12 lg:grid-cols-2">
+        <div class="reveal">
+          <h2 class="title">Cinco temas, el tuyo</h2>
+          <p class="mt-5 max-w-md leading-relaxed text-muted">Cambia los colores desde el engranaje. Toca uno para verlo.</p>
+          <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Tema de la captura">
+            <button type="button" class="theme" data-theme-shot="morado" aria-pressed="true"><span class="size-5 rounded-full border border-white/25" style="background:linear-gradient(135deg,#111426 50%,#7c3aed 50%)"></span>Morado</button>
+            <button type="button" class="theme" data-theme-shot="rosa" aria-pressed="false"><span class="size-5 rounded-full border border-white/25" style="background:linear-gradient(135deg,#21131c 50%,#e64f8e 50%)"></span>Rosa</button>
+            <button type="button" class="theme" data-theme-shot="clara" aria-pressed="false"><span class="size-5 rounded-full border border-white/25" style="background:linear-gradient(135deg,#ffffff 50%,#2563eb 50%)"></span>Clara azulada</button>
+            <button type="button" class="theme" data-theme-shot="bosque" aria-pressed="false"><span class="size-5 rounded-full border border-white/25" style="background:linear-gradient(135deg,#0f1d16 50%,#22b85a 50%)"></span>Verde bosque</button>
+            <button type="button" class="theme" data-theme-shot="rojo" aria-pressed="false"><span class="size-5 rounded-full border border-white/25" style="background:linear-gradient(135deg,#0e0e0f 50%,#e53e3e 50%)"></span>Negro y rojo</button>
+          </div>
+        </div>
+        <img id="theme-shot" class="shot reveal" src="./img/tema-morado.webp" width="780" height="1600" loading="lazy" alt="Biblioteca de Acuanic con el tema Morado">
+      </div>
+    </section>
+
+    <section id="instalar" class="section border-t border-white/5">
+      <div class="wrap">
+        <h2 class="title reveal">Instálala en tres pasos</h2>
+        <ol class="mt-12 grid gap-4 md:grid-cols-3">
+        <li class="card reveal"><div class="flex items-center justify-between"><span class="icon-tile"><i data-lucide="download" class="size-5"></i></span><span class="text-4xl font-bold text-line">1</span></div><h3 class="mt-5 font-semibold">Descarga el APK</h3><p class="mt-2 text-sm leading-relaxed text-muted">Pulsa «Descargar» desde tu teléfono.</p></li>
+        <li class="card reveal"><div class="flex items-center justify-between"><span class="icon-tile"><i data-lucide="shield-check" class="size-5"></i></span><span class="text-4xl font-bold text-line">2</span></div><h3 class="mt-5 font-semibold">Permite la instalación</h3><p class="mt-2 text-sm leading-relaxed text-muted">Android te pedirá autorizar apps de tu navegador.</p></li>
+        <li class="card reveal"><div class="flex items-center justify-between"><span class="icon-tile"><i data-lucide="folder-open" class="size-5"></i></span><span class="text-4xl font-bold text-line">3</span></div><h3 class="mt-5 font-semibold">Da acceso a tu música</h3><p class="mt-2 text-sm leading-relaxed text-muted">Activa «Acceso a todos los archivos». La app busca en la carpeta Music.</p></li>
+        </ol>
+        <div class="cta reveal">
+          <div class="mr-auto"><p class="text-2xl font-bold">Ponle orden a tu música</p><p class="mt-1 text-sm text-white/80">Descarga directa del archivo APK desde GitHub.</p></div>
+          <a data-download href="#instalar" class="btn bg-white text-black hover:bg-white/90"><i data-lucide="download" class="size-5"></i>Descargar APK</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="preguntas" class="section">
+      <div class="wrap max-w-3xl">
+        <h2 class="title reveal">Preguntas frecuentes</h2>
+        <div class="mt-10 space-y-3">
+        <details class="faq reveal"><summary>¿Acuanic descarga música?<i data-lucide="plus" class="size-5 shrink-0"></i></summary><p>No. Reproduce y ordena los archivos que ya tienes en tu dispositivo.</p></details>
+        <details class="faq reveal"><summary>¿Qué formatos admite?<i data-lucide="plus" class="size-5 shrink-0"></i></summary><p>MP3, M4A (AAC), FLAC y OGG (Vorbis u Opus). No admite WAV, WMA ni M4A sin pérdida (ALAC).</p></details>
+        <details class="faq reveal"><summary>¿Modifica mis archivos?<i data-lucide="plus" class="size-5 shrink-0"></i></summary><p>Solo cuando guardas, renombras o eliminas. Ten una copia de lo que no quieras perder. Lo eliminado va a una carpeta oculta dentro de tu música.</p></details>
+        <details class="faq reveal"><summary>¿Qué se envía por internet?<i data-lucide="plus" class="size-5 shrink-0"></i></summary><p>Solo al pulsar una búsqueda se envían el título y el artista a LRCLIB, MusicBrainz, Cover Art Archive o iTunes. No hay cuentas, publicidad ni estadísticas.</p></details>
+        <details class="faq reveal"><summary>¿Sigue sonando con la pantalla apagada?<i data-lucide="plus" class="size-5 shrink-0"></i></summary><p>Depende del teléfono: la reproducción en segundo plano puede cortarse y no hay controles en la notificación.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/5 py-10 text-sm text-muted">
+    <div class="wrap flex flex-wrap items-center gap-x-6 gap-y-3">
+      <p class="mr-auto flex items-center gap-2"><img src="./icon.svg" alt="" width="24" height="24">Acuanic</p>
+      <a data-repo href="#" class="hover:text-white" hidden>Código en GitHub</a>
+      <a data-issues href="#" class="hover:text-white" hidden>Reportar un problema</a>
+      <p class="w-full text-xs">Las capturas muestran la app con canciones de ejemplo.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

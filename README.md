@@ -1,11 +1,14 @@
 # Acuanic
 
-Organizador y editor de metadata MP3. Frontend en JavaScript (ES Modules) + Tailwind 4 + Vite;
+Organizador, editor y reproductor de audio. Frontend en JavaScript (ES Modules) + Tailwind 4 + Vite;
 API PHP solo para desarrollo local.
+
+**Formatos** (reproducir y editar datos, portada y letra): MP3, M4A (AAC), FLAC y OGG (Vorbis u Opus: `.ogg`, `.oga`, `.opus`).
+No se admiten WAV, WMA ni M4A sin pérdida (ALAC).
 
 ## Arranque
 
-Requisitos: Node 20.19+ o 22.12+, PHP 8.1+ con `mbstring` y `gd`. No hace falta ffmpeg ni Composer.
+Requisitos: Node 22+, PHP 8.1+ con `mbstring`. No hace falta ffmpeg ni Composer.
 
 ```bash
 npm install
@@ -15,7 +18,7 @@ npm run dev      # contra la API PHP
 
 ### Con Laragon
 1. Copia el proyecto a `C:\laragon\www\acuanic` y arranca Apache.
-2. Pon MP3 **de prueba (copias)** en `music/`, o apunta a otra carpeta creando `api/lib/config.local.php`:
+2. Pon canciones **de prueba (copias)** en `music/`, o apunta a otra carpeta creando `api/lib/config.local.php`:
    ```php
    <?php return ['music_root' => 'D:/MusicaPruebas'];
    ```
@@ -25,8 +28,6 @@ Si usas otra ruta o un host virtual, copia `.env.example` a `.env.local` y ajust
 
 Sin Apache: `php -S 127.0.0.1:8000` en la carpeta del proyecto y `API_TARGET=http://127.0.0.1:8000`.
 En ese caso no se aplican los `.htaccess`: úsalo solo en tu equipo.
-
-Si no se suben portadas grandes, revisa en `php.ini`: `upload_max_filesize` >= 6M y `post_max_size` >= 8M.
 
 ## Estructura
 
@@ -42,16 +43,16 @@ acuanic/
 │  ├─ styles.css           tema y componentes Tailwind
 │  ├─ services/
 │  │  ├─ fileAdapter.js    CONTRATO + selección de plataforma
-│  │  └─ adapters/         phpAdapter.js, mockAdapter.js, capacitorAdapter.js
+│  │  └─ adapters/         libraryAdapter.js (común), phpAdapter.js, capacitorAdapter.js, mockAdapter.js
 │  ├─ ui/                  library.js, browse.js, editor.js, player.js, playlists.js, nowplaying.js, dom.js
 │  └─ utils/lrc.js
+├─ src/native/            formats.js e id3.js: leen y escriben las etiquetas (PHP y Android)
 ├─ api/                    solo desarrollo, no se empaqueta
-│  ├─ scan.php             lista y lectura de tags
-│  ├─ save-tags.php        escritura
-│  ├─ cover.php, stream.php, playlists.php
-│  └─ lib/                 config, seguridad, ID3, miniaturas
+│  ├─ files.php            listar, leer trozos, guardar, renombrar, papelera
+│  ├─ stream.php, playlists.php
+│  └─ lib/                 config y seguridad de rutas
 ├─ music/                  raíz de música por defecto
-└─ storage/                thumbs/ e index.json (caché regenerable)
+└─ storage/                playlists y papelera
 ```
 
 ## Migrar a .exe / .apk
@@ -72,7 +73,7 @@ no llega a la página. Para `convertFileSrc` hay que habilitar el protocolo `ass
 
 ## APK de Android desde GitHub
 
-El APK no usa PHP: `adapters/capacitorAdapter.js` + `native/id3.js` leen y escriben las etiquetas, y
+El APK no usa PHP: `native/formats.js` lee y escribe las etiquetas, y
 `android/.../AcuanicFilesPlugin.java` accede a los archivos. La carpeta se elige en Ajustes (por defecto `Music`).
 
 ### 1. Subir el proyecto
@@ -80,12 +81,12 @@ Crea en GitHub un repositorio **público** y vacío llamado `acuanic`. En la car
 ```bash
 git init
 git add .
-git commit -m "Acuanic 1.0"
+git commit -m "Acuanic 1.1"
 git branch -M main
 git remote add origin https://github.com/TU_USUARIO/acuanic.git
 git push -u origin main
 ```
-`.gitignore` ya excluye tus MP3 de `music/`, `config.local.php` y las claves. Revisa `git status` antes del commit.
+`.gitignore` ya excluye tu música de `music/`, `config.local.php` y las claves. Revisa `git status` antes del commit.
 
 ### 2. Generar y publicar el APK
 ```bash
@@ -133,16 +134,16 @@ Apple limitan el uso de sus portadas a promocionar su tienda: valora desactivar 
 
 ## Comportamiento a conocer
 
-- Al guardar, la etiqueta se reescribe como **ID3v2.3** y se elimina la ID3v1 final (sus datos se migran
-  si era la única).
-- Los frames que la app no edita se conservan. Si uno no se puede convertir, se aborta sin tocar el archivo.
-- "Quitar" portada elimina todas las imágenes incrustadas. Reemplazar cambia la que se muestra.
-- La letra se guarda en `USLT`, incluidas las marcas LRC si las hay. No se escribe `SYLT` ni archivos `.lrc`.
-- Se usa un escritor ID3 propio (`api/lib/Id3.php`) porque ffmpeg guarda la letra como `TXXX`, no como `USLT`.
+- El audio nunca se recodifica: solo cambian las etiquetas, y los datos que la app no edita se conservan.
+- MP3: se reescribe como **ID3v2.3** y se elimina la ID3v1 final (sus datos se migran si era la única).
+- M4A: átomos `ilst`. FLAC y OGG: comentarios Vorbis; la portada va como bloque PICTURE.
+- "Quitar" portada elimina las imágenes incrustadas. Reemplazar cambia la que se muestra.
+- La letra se guarda dentro del archivo (USLT, `©lyr` o `LYRICS`). No se escriben archivos `.lrc`.
+- El archivo nuevo se arma en un temporal y solo al final sustituye al original.
 
 ## Playlists y vista de reproducción
 
-- Las playlists se guardan en `storage/playlists.json` (no tocan los MP3). Referencian cada canción por su
+- Las playlists se guardan en `storage/playlists.json` (no tocan las canciones). Referencian cada canción por su
   ruta: si mueves o renombras un archivo, hay que volver a añadirlo.
 - La vista de reproducción se abre pulsando la canción en la barra inferior. Al pulsar la portada o
   "Letra" se pasa al modo lectura. Con marcas LRC la línea actual se resalta y se puede saltar a ella.
@@ -169,14 +170,14 @@ Apple limitan el uso de sus portadas a promocionar su tienda: valora desactivar 
 | Menú contextual | clic derecho | mantener pulsado un álbum, artista o playlist |
 
 Teclado: `Supr` eliminar, `Ctrl+A` todo, `Esc` cancelar.
-"Eliminar" mueve el MP3 y su `.lrc` a `storage/trash/` (se puede cambiar con `trash_dir`). Para recuperar
+"Eliminar" mueve el archivo y su `.lrc` a `storage/trash/` (se puede cambiar con `trash_dir`). Para recuperar
 un archivo, devuélvelo a la carpeta de música y vuelve a escanear.
 
 ## Herramientas
 
 - **Buscar en internet** (editor o menú contextual), en dos búsquedas separadas: «Buscar letra» consulta LRCLIB;
   «Datos y portada» consulta iTunes Search y MusicBrainz + Cover Art Archive (`services/onlineMetadata.js`). Si un catálogo falla, usa el otro. Rellena el editor; nada se guarda solo.
-- **Editar en lote** y **Renombrar archivos** ("Artista - Título.mp3", `api/rename.php`, nunca sobrescribe).
+- **Editar en lote** y **Renombrar archivos** ("Artista - Título", conserva la extensión y nunca sobrescribe).
 - **Duplicados:** mismo título y artista. No compara el audio.
 - **Cola**, **reanudar** la última canción, **sincronizar letra** a mano, **ecualizador** de 5 bandas y
   **fundido** de salida y entrada (no superpone dos canciones).

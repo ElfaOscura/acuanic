@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/Id3.php';
 require_once __DIR__ . '/library.php';
 
 ini_set('display_errors', '0'); // los warnings romperían el JSON / el audio

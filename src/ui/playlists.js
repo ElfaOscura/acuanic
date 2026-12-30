@@ -122,7 +122,7 @@ export function createPlaylists({ adapter, library, onChange }) {
     },
     async remove(id) {
       const playlist = get(id);
-      $('#delete-text').textContent = `¿Eliminar la playlist “${playlist.name}”? Los MP3 no se borran.`;
+      $('#delete-text').textContent = `¿Eliminar la playlist “${playlist.name}”? Las canciones no se borran.`;
       if (!(await ask($('#delete-dialog')))) return false;
       playlists = playlists.filter((p) => p !== playlist);
       persist();

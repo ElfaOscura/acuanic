@@ -1,5 +1,6 @@
 import { $, $$, DEFAULT_COVER, renderIcons, toast } from './dom.js';
 import { EQ_BANDS } from './player.js';
+import { extensionOf, stripExtension } from '../native/formats.js';
 import { searchLyrics, searchReleases, fetchCover, itunesEnabled } from '../services/onlineMetadata.js';
 import { parseLrc } from '../utils/lrc.js';
 
@@ -100,7 +101,7 @@ export function createTools({ adapter, library, playlists, player, editor, resca
     $('#complete-release-section').hidden = wantsLyrics;
     $('#complete-lyrics-section').hidden = !wantsLyrics;
     // Sin etiquetas se intenta con el nombre del archivo: "Artista - Título".
-    const name = data.path.split('/').pop().replace(/\.mp3$/i, '');
+    const name = stripExtension(data.path.split('/').pop());
     const [fromArtist, ...rest] = name.split(' - ');
     form.elements.title.value = data.title || (rest.length ? rest.join(' - ') : name);
     form.elements.artist.value = data.artist || (rest.length ? fromArtist : '');
@@ -202,8 +203,9 @@ export function createTools({ adapter, library, playlists, player, editor, resca
       if (!base) continue;
       const folder = folderOf(t.path);
       taken.delete(t.path.toLowerCase());
-      let name = `${base}.mp3`;
-      for (let n = 2; taken.has(folder + name.toLowerCase()); n++) name = `${base} (${n}).mp3`;
+      const ext = extensionOf(track.path);
+      let name = `${base}.${ext}`;
+      for (let n = 2; taken.has(folder + name.toLowerCase()); n++) name = `${base} (${n}).${ext}`;
       taken.add(folder + name.toLowerCase());
       if (name !== t.path.split('/').pop()) renames.push({ id, name, old: t.path.split('/').pop() });
     }

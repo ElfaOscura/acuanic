@@ -1,17 +1,17 @@
 <?php
 /**
- * GET api/stream.php?id=<id> con soporte de Range (necesario para adelantar).
- * Responde en bloques de 1 MB para no dejar el MP3 abierto (en Windows impediría guardar).
+ * GET api/stream.php?path=<ruta relativa> con soporte de Range (necesario para adelantar).
+ * Responde en bloques de 1 MB para no dejar el archivo abierto (en Windows impediría guardar).
  */
 declare(strict_types=1);
 require __DIR__ . '/lib/bootstrap.php';
 
-[$path] = resolve_id($CONFIG, $_GET['id'] ?? null);
+$path = resolve_path($CONFIG, $_GET['path'] ?? null);
 $size = filesize($path);
 $start = 0;
 $end = $size - 1;
 
-header('Content-Type: audio/mpeg');
+header('Content-Type: ' . AUDIO_TYPES[extension_of($path)]);
 header('Accept-Ranges: bytes');
 header('Cache-Control: no-store');
 

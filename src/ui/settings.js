@@ -2,7 +2,7 @@ import { $, $$, toast } from './dom.js';
 import { itunesEnabled } from '../services/onlineMetadata.js';
 import terms from '../legal/terms.html?raw';
 
-const VERSION = '1.0';
+const VERSION = '1.1';
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* sin almacenamiento */ } };
 
 /** Ajustes: tema, búsquedas, términos y (en Android) carpeta y permisos. */

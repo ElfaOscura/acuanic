@@ -24,9 +24,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
+import java.util.UUID;
 
 /**
- * Acceso a los MP3 del teléfono. Todas las rutas son relativas a la carpeta de música
+ * Acceso a la música del teléfono. Todas las rutas son relativas a la carpeta de música
  * elegida y se comprueba que no se salgan de ella.
  */
 @CapacitorPlugin(name = "AcuanicFiles")
@@ -34,6 +35,7 @@ public class AcuanicFilesPlugin extends Plugin {
 
     private static final String TRASH = ".acuanic-papelera";
     private static final int PERMISSION_REQUEST = 4711;
+    private static final String AUDIO = ".*\\.(mp3|m4a|flac|ogg|oga|opus)$";
 
     private boolean granted() {
         if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
@@ -80,15 +82,15 @@ public class AcuanicFilesPlugin extends Plugin {
         File file = new File(root, relative).getCanonicalFile();
         String lower = file.getName().toLowerCase();
         if (!file.getPath().startsWith(root.getPath() + File.separator)
-                || !(lower.endsWith(".mp3") || lower.endsWith(".lrc"))) {
+                || !(lower.matches(AUDIO) || lower.endsWith(".lrc"))) {
             throw new IOException("Ruta no permitida.");
         }
         return file;
     }
 
-    private static File sidecar(File mp3) {
-        String path = mp3.getPath();
-        return new File(path.substring(0, path.length() - 4) + ".lrc");
+    private static File sidecar(File audio) {
+        String path = audio.getPath();
+        return new File(path.substring(0, path.lastIndexOf('.')) + ".lrc");
     }
 
     private static JSObject describe(File file) {
@@ -108,7 +110,7 @@ public class AcuanicFilesPlugin extends Plugin {
             if (!child.getCanonicalPath().equals(child.getAbsolutePath())) continue;
             if (child.isDirectory()) {
                 walk(child, prefix + child.getName() + "/", out, depth + 1);
-            } else if (child.getName().toLowerCase().endsWith(".mp3")) {
+            } else if (child.getName().toLowerCase().matches(AUDIO)) {
                 JSObject item = describe(child);
                 item.put("path", prefix + child.getName());
                 out.put(item);
@@ -175,44 +177,105 @@ public class AcuanicFilesPlugin extends Plugin {
         }
     }
 
-    /**
-     * Escribe la etiqueta nueva seguida del audio original en un temporal y lo renombra:
-     * si algo falla, el MP3 original queda intacto.
-     */
+    /* Escritura: el archivo nuevo se arma en un temporal y solo al final sustituye al original. */
+
+    private static File temporary(File audio, String token) throws IOException {
+        if (token == null || !token.matches("[a-f0-9-]{36}")) throw new IOException("Datos no válidos.");
+        File temp = new File(audio.getParentFile(), ".acuanic-" + token + ".tmp");
+        if (!temp.isFile()) throw new IOException("La escritura ya no está disponible.");
+        return temp;
+    }
+
     @PluginMethod
-    public void replaceTag(PluginCall call) {
-        File temp = null;
+    public void begin(PluginCall call) {
         try {
             File file = inside(root(call), call.getString("path"));
-            byte[] head = Base64.decode(call.getString("head", ""), Base64.DEFAULT);
-            long start = call.getData().optLong("audioStart", -1);
-            long trim = call.getData().optLong("trimEnd", 0);
-            long length = file.length() - start - trim;
-            if (head.length == 0 || start < 0 || length < 0) throw new IOException("Datos no válidos.");
-            temp = File.createTempFile(".acuanic-", ".tmp", file.getParentFile());
-            try (FileInputStream in = new FileInputStream(file); FileOutputStream out = new FileOutputStream(temp)) {
-                out.write(head);
-                in.getChannel().position(start);
-                copy(in, out, length);
-                out.getFD().sync();
+            String token = UUID.randomUUID().toString();
+            if (!new File(file.getParentFile(), ".acuanic-" + token + ".tmp").createNewFile()) {
+                throw new IOException("No se puede escribir en la carpeta.");
             }
-            if (!temp.renameTo(file)) throw new IOException("No se pudo guardar el archivo.");
-            announce(file);
-            call.resolve();
+            JSObject result = new JSObject();
+            result.put("token", token);
+            call.resolve(result);
         } catch (Exception e) {
-            if (temp != null && temp.exists()) temp.delete();
             call.reject(e.getMessage());
         }
     }
 
-    /** Renombra el MP3 (y su .lrc) en la misma carpeta, sin sobrescribir. */
+    @PluginMethod
+    public void append(PluginCall call) {
+        try {
+            File file = inside(root(call), call.getString("path"));
+            byte[] data = Base64.decode(call.getString("data", ""), Base64.DEFAULT);
+            try (FileOutputStream out = new FileOutputStream(temporary(file, call.getString("token")), true)) {
+                out.write(data);
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    /** Añade al temporal un trozo del original sin pasarlo por la interfaz web. */
+    @PluginMethod
+    public void copy(PluginCall call) {
+        try {
+            File file = inside(root(call), call.getString("path"));
+            long offset = call.getData().optLong("offset", -1);
+            long length = call.getData().optLong("length", -1);
+            if (offset < 0 || length < 0) throw new IOException("Datos no válidos.");
+            File temp = temporary(file, call.getString("token"));
+            try (FileInputStream in = new FileInputStream(file); FileOutputStream out = new FileOutputStream(temp, true)) {
+                in.getChannel().position(offset);
+                copy(in, out, length);
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void commit(PluginCall call) {
+        try {
+            File file = inside(root(call), call.getString("path"));
+            File temp = temporary(file, call.getString("token"));
+            if (file.length() != call.getData().optLong("size", -1)
+                    || file.lastModified() != call.getData().optLong("mtime", -1)) {
+                temp.delete();
+                throw new IOException("El archivo cambió fuera de Acuanic. Vuelve a abrirlo.");
+            }
+            if (!temp.renameTo(file)) {
+                temp.delete();
+                throw new IOException("No se pudo guardar el archivo.");
+            }
+            announce(file);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void abort(PluginCall call) {
+        try {
+            temporary(inside(root(call), call.getString("path")), call.getString("token")).delete();
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    /** Renombra el archivo (y su .lrc) en la misma carpeta, sin sobrescribir. */
     @PluginMethod
     public void rename(PluginCall call) {
         try {
             File root = root(call);
             File file = inside(root, call.getString("path"));
             String name = call.getString("name", "");
-            if (name.contains("/") || name.startsWith(".") || !name.toLowerCase().endsWith(".mp3")) {
+            if (name.contains("/") || name.startsWith(".") || !name.toLowerCase().matches(AUDIO)
+                    || !name.substring(name.lastIndexOf('.')).equalsIgnoreCase(
+                            file.getName().substring(file.getName().lastIndexOf('.')))) {
                 throw new IOException("Nombre no válido.");
             }
             File target = new File(file.getParentFile(), name);

@@ -181,7 +181,7 @@ function parseFrames(data, version) {
   return { frames, damaged };
 }
 
-function genreName(genre) {
+export function genreName(genre) {
   const named = /^\((\d+)\)(.+)$/.exec(genre);
   if (named) return named[2];
   const number = /^\(?(\d+)\)?$/.exec(genre);
